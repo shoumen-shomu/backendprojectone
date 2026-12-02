@@ -8,7 +8,7 @@ const {
   getAllOwnerWiseCategory,
   createCategory,
 } = require("../controllers/vendorController");
-const { createProduct, getAllProduct } = require("../controllers/productController");
+const { createProduct, getAllProduct, getAllCategoryWiseProduct } = require("../controllers/productController");
 const multer = require("multer");
 const _ = express.Router();
 
@@ -37,5 +37,6 @@ _.get("/user/:id/category", getAllOwnerWiseCategory);
 //product
 _.post("/create/product",upload.array('photo'),createProduct);
 _.get("/all/product",getAllProduct);
+_.get("/all/category/:id/product",getAllCategoryWiseProduct)
 
 module.exports = _;

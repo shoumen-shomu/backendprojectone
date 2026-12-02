@@ -1,4 +1,6 @@
 let Product = require("../models/productSchema");
+let Cat = require("../models/categorySchema");
+let SubCat = require("../models/subCategorySchema");
 
 let createProduct = async (req, res) => {
   let {
@@ -72,7 +74,7 @@ let createProduct = async (req, res) => {
     slug: slug,
     sku: sku,
     images: images,
-    owner : owner
+    owner: owner,
   });
 
   await product.save();
@@ -84,18 +86,29 @@ let createProduct = async (req, res) => {
   });
 };
 
-let getAllProduct = async (req,res)=>{
-
-  let product = await Product.find({}).populate(['category','subCategory','owner'])
-
+let getAllProduct = async (req, res) => {
+  let product = await Product.find({}).populate([
+    "category",
+    "subCategory",
+    "owner",
+  ]);
 
   res.status(200).json({
-    success : true,
-    message : "All product",
-    product : product
+    success: true,
+    message: "All product",
+    product: product,
+  });
+};
 
-  })
-  
-}
+let getAllCategoryWiseProduct = async (req, res) => {
+  let { id } = req.params;
 
-module.exports = { createProduct,getAllProduct };
+  let product = await Product.find({ category: id });
+
+  res.status(200).json({
+    success: true,
+    message: `${product.length} Product`,
+    data: product,
+  });
+};
+module.exports = { createProduct, getAllProduct, getAllCategoryWiseProduct };
