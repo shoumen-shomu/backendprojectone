@@ -2,6 +2,43 @@ let Product = require("../models/productSchema");
 let Cat = require("../models/categorySchema");
 let SubCat = require("../models/subCategorySchema");
 
+
+let  {readSheet} = require('read-excel-file/node')
+
+const schema = {
+  title: {
+    column: "title",
+    type: String,
+    required: true,
+  },
+  description: {
+    column: "description",
+    type: String,
+  },
+  shortDescription: {
+    column: "shortDescription",
+    type: String,
+  },
+  price: {
+    column: "price",
+    type: Number,
+    required: true,
+  },
+  discountPrice: {
+    column: "discountPrice",
+    type: Number,
+  },
+  stoke: {
+    column: "stoke",
+    type: Number,
+  },
+  image_url: {
+    column: "image_url",
+    type: String,
+  },
+};
+
+
 let createProduct = async (req, res) => {
   let {
     title,
@@ -111,4 +148,48 @@ let getAllCategoryWiseProduct = async (req, res) => {
     data: product,
   });
 };
-module.exports = { createProduct, getAllProduct, getAllCategoryWiseProduct };
+
+let getAllSubCategoryWiseProduct = async(req,res)=>{
+
+  let {id}=req.params
+
+  let product = await Product.find({subCategory :id})
+
+  res.status(200).json({
+    success: true,
+    message: `${product.length} Product`,
+    data: product,
+  })
+}
+
+let getAllOwnerWiseProduct = async (req,res)=>{
+   let {id} = req.params
+
+   let product = await Product.find({owner:id})
+   res.status(200).json({
+     success: true,
+    message: `${product.length} Product`,
+    data: product,
+   })
+}
+
+
+
+let bulkProductUploadController = async(req,res)=>{
+
+  console.log("Hello",req.file);
+  
+  const { objects,errors } = await readSheet(req.file.path, { schema })
+
+  console.log("objects",objects);
+  console.log('error',errors);
+
+  await Product.insertMany(objects)
+
+  res.status(201).json({
+    success : true,
+    message : "All Products upload done"
+  })
+  
+}
+module.exports = { createProduct, getAllProduct, getAllCategoryWiseProduct,getAllSubCategoryWiseProduct,getAllOwnerWiseProduct,bulkProductUploadController};

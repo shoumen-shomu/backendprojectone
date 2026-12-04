@@ -17,13 +17,13 @@ let productSchema = new Schema({
   },
   sku: {
     type: String,
-    required: true,
-    unique: true,
+    // required: true,
+    // unique: true,
   },
   slug: {
     type: String,
-    required: true,
-    unique: true,
+    // required: true,
+    // unique: true,
   },
   price: {
     type: Number,
