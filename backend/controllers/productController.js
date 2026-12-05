@@ -2,8 +2,7 @@ let Product = require("../models/productSchema");
 let Cat = require("../models/categorySchema");
 let SubCat = require("../models/subCategorySchema");
 
-
-let  {readSheet} = require('read-excel-file/node')
+let { readSheet } = require("read-excel-file/node");
 
 const schema = {
   title: {
@@ -36,8 +35,15 @@ const schema = {
     column: "image_url",
     type: String,
   },
+  slug: {
+    column: "slug",
+    type: String,
+  },
+  sku: {
+    column: "sku",
+    type: String,
+  },
 };
-
 
 let createProduct = async (req, res) => {
   let {
@@ -149,47 +155,67 @@ let getAllCategoryWiseProduct = async (req, res) => {
   });
 };
 
-let getAllSubCategoryWiseProduct = async(req,res)=>{
+let getAllSubCategoryWiseProduct = async (req, res) => {
+  let { id } = req.params;
 
-  let {id}=req.params
-
-  let product = await Product.find({subCategory :id})
+  let product = await Product.find({ subCategory: id });
 
   res.status(200).json({
     success: true,
     message: `${product.length} Product`,
     data: product,
-  })
-}
+  });
+};
 
-let getAllOwnerWiseProduct = async (req,res)=>{
-   let {id} = req.params
+let getAllOwnerWiseProduct = async (req, res) => {
+  let { id } = req.params;
 
-   let product = await Product.find({owner:id})
-   res.status(200).json({
-     success: true,
+  let product = await Product.find({ owner: id });
+  res.status(200).json({
+    success: true,
     message: `${product.length} Product`,
     data: product,
-   })
-}
+  });
+};
 
+let bulkProductUploadController = async (req, res) => {
+  console.log("Hello", req.file);
 
+  const { objects, errors } = await readSheet(req.file.path, { schema });
 
-let bulkProductUploadController = async(req,res)=>{
+  console.log("objects", objects);
+  console.log("error", errors);
 
-  console.log("Hello",req.file);
-  
-  const { objects,errors } = await readSheet(req.file.path, { schema })
+  let products = [];
 
-  console.log("objects",objects);
-  console.log('error',errors);
+  objects.map((product,index) => {
+    products.push({
+      ...product,
+      slug: product.slug ? product.slug : product.title.toLowerCase().split(" ").join("-"),
+      sku:product.sku ? product.sku : `eco-${product.title.substring(0,4)}-${Date.now()}`,
+      images: [
+        {
+          url: product.images,
+          isMain: false,
+        },
+      ],
+    });
+  });
 
-  await Product.insertMany(objects)
+  // console.log(products);
+
+  await Product.insertMany(products);
 
   res.status(201).json({
-    success : true,
-    message : "All Products upload done"
-  })
-  
-}
-module.exports = { createProduct, getAllProduct, getAllCategoryWiseProduct,getAllSubCategoryWiseProduct,getAllOwnerWiseProduct,bulkProductUploadController};
+    success: true,
+    message: "All Products upload done",
+  });
+};
+module.exports = {
+  createProduct,
+  getAllProduct,
+  getAllCategoryWiseProduct,
+  getAllSubCategoryWiseProduct,
+  getAllOwnerWiseProduct,
+  bulkProductUploadController,
+};
