@@ -211,6 +211,10 @@ let bulkProductUploadController = async (req, res) => {
     message: "All Products upload done",
   });
 };
+
+let updateProductController = async (req,res)=>{
+  
+}
 module.exports = {
   createProduct,
   getAllProduct,
