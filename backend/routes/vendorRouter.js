@@ -8,7 +8,15 @@ const {
   getAllOwnerWiseCategory,
   createCategory,
 } = require("../controllers/vendorController");
-const { createProduct, getAllProduct, getAllCategoryWiseProduct, getAllSubCategoryWiseProduct, getAllOwnerWiseProduct,bulkProductUploadController } = require("../controllers/productController");
+const {
+  createProduct,
+  getAllProduct,
+  getAllCategoryWiseProduct,
+  getAllSubCategoryWiseProduct,
+  getAllOwnerWiseProduct,
+  bulkProductUploadController,
+  updateProductController,
+} = require("../controllers/productController");
 const multer = require("multer");
 const _ = express.Router();
 
@@ -17,10 +25,9 @@ const storage = multer.diskStorage({
     cb(null, "./uploads");
   },
   filename: function (req, file, cb) {
+    let uniqueName = `eco-${Date.now()}`;
 
-    let uniqueName = `eco-${Date.now()}`
-    
-    cb(null,uniqueName + '_' + file.originalname);
+    cb(null, uniqueName + "_" + file.originalname);
   },
 });
 
@@ -35,11 +42,12 @@ _.get("/all/category/:id/subcategory", getAllCategoryWiseSubCategory);
 _.get("/user/:id/category", getAllOwnerWiseCategory);
 
 //product
-_.post("/create/product",upload.array('photo'),createProduct);
-_.post("/bulk/product",upload.single('file'),bulkProductUploadController);
-_.get("/all/product",getAllProduct);
-_.get("/all/category/:id/product",getAllCategoryWiseProduct)
-_.get("/all/subcategory/:id/product",getAllSubCategoryWiseProduct)
-_.get("/all/owner/:id/product",getAllOwnerWiseProduct)
+_.post("/create/product", upload.array("photo"), createProduct);
+_.post("/bulk/product", upload.single("file"), bulkProductUploadController);
+_.post("/update/product/:id", upload.single("photo"), updateProductController);
+_.get("/all/product", getAllProduct);
+_.get("/all/category/:id/product", getAllCategoryWiseProduct);
+_.get("/all/subcategory/:id/product", getAllSubCategoryWiseProduct);
+_.get("/all/owner/:id/product", getAllOwnerWiseProduct);
 
 module.exports = _;

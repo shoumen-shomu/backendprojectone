@@ -213,7 +213,29 @@ let bulkProductUploadController = async (req, res) => {
 };
 
 let updateProductController = async (req,res)=>{
+  let {id} =req.params
+
+  let existingProduct = await Product.findOne({_id : id})
+  console.log(req.body.isMain,existingProduct);
+
+  existingProduct.images.map((item,index)=>{
   
+      item.isMain = false
+    
+  })
+
+  existingProduct.images[req.body.isMain].isMain = true
+
+  existingProduct.save()
+
+
+  
+  //let data = await Product.findByIdAndUpdate({_id : id},req.body,{new : true})
+
+  res.status(200).json({
+    success : true,
+    message : "Product Updated"
+  })
 }
 module.exports = {
   createProduct,
@@ -222,4 +244,12 @@ module.exports = {
   getAllSubCategoryWiseProduct,
   getAllOwnerWiseProduct,
   bulkProductUploadController,
+  updateProductController
 };
+
+
+
+let arr = [1,2,3,4,5,6]
+let newSplice = arr.splice(1,3)
+console.log(newSplice);
+console.log(arr);
