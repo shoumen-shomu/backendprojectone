@@ -188,11 +188,15 @@ let bulkProductUploadController = async (req, res) => {
 
   let products = [];
 
-  objects.map((product,index) => {
+  objects.map((product, index) => {
     products.push({
       ...product,
-      slug: product.slug ? product.slug : product.title.toLowerCase().split(" ").join("-"),
-      sku:product.sku ? product.sku : `eco-${product.title.substring(0,4)}-${Date.now()}`,
+      slug: product.slug
+        ? product.slug
+        : product.title.toLowerCase().split(" ").join("-"),
+      sku: product.sku
+        ? product.sku
+        : `eco-${product.title.substring(0, 4)}-${Date.now()}`,
       images: [
         {
           url: product.images,
@@ -212,31 +216,38 @@ let bulkProductUploadController = async (req, res) => {
   });
 };
 
-let updateProductController = async (req,res)=>{
-  let {id} =req.params
+let updateProductController = async (req, res) => {
+  let { id } = req.params;
 
-  let existingProduct = await Product.findOne({_id : id})
-  console.log(req.body.isMain,existingProduct);
+  let existingProduct = await Product.findOne({ _id: id });
+  console.log(req.body.isMain, existingProduct);
 
-  existingProduct.images.map((item,index)=>{
   
-      item.isMain = false
+  if (req.body.isMain) {
+    existingProduct.images.map((item, index) => {
+    item.isMain = false;
+  });
+    existingProduct.images[req.body.isMain].isMain = true;
+
     
-  })
+  }
 
-  existingProduct.images[req.body.isMain].isMain = true
+  if(req.body.deleteImage){
+    console.log(existingProduct.images[req.body.deleteImage].isMain);
+    existingProduct.images[0].isMain = true;
+    
+    existingProduct.images.splice(req.body.deleteImage, 1);
+  }
 
-  existingProduct.save()
+  existingProduct.save();
 
-
-  
   //let data = await Product.findByIdAndUpdate({_id : id},req.body,{new : true})
 
   res.status(200).json({
-    success : true,
-    message : "Product Updated"
-  })
-}
+    success: true,
+    message: "Product Updated",
+  });
+};
 module.exports = {
   createProduct,
   getAllProduct,
@@ -244,12 +255,5 @@ module.exports = {
   getAllSubCategoryWiseProduct,
   getAllOwnerWiseProduct,
   bulkProductUploadController,
-  updateProductController
+  updateProductController,
 };
-
-
-
-let arr = [1,2,3,4,5,6]
-let newSplice = arr.splice(1,3)
-console.log(newSplice);
-console.log(arr);

@@ -44,7 +44,7 @@ _.get("/user/:id/category", getAllOwnerWiseCategory);
 //product
 _.post("/create/product", upload.array("photo"), createProduct);
 _.post("/bulk/product", upload.single("file"), bulkProductUploadController);
-_.post("/update/product/:id", upload.single("photo"), updateProductController);
+_.post("/update/product/:id", upload.array("photo"), updateProductController);
 _.get("/all/product", getAllProduct);
 _.get("/all/category/:id/product", getAllCategoryWiseProduct);
 _.get("/all/subcategory/:id/product", getAllSubCategoryWiseProduct);
