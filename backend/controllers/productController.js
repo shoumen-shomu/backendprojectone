@@ -221,7 +221,7 @@ let updateProductController = async (req, res) => {
 
   let existingProduct = await Product.findOne({ _id: id });
   console.log(req.body.isMain, existingProduct);
-
+ 
   
   if (req.body.isMain) {
     existingProduct.images.map((item, index) => {
