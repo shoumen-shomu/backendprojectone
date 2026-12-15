@@ -220,30 +220,35 @@ let updateProductController = async (req, res) => {
   let { id } = req.params;
 
   let existingProduct = await Product.findOne({ _id: id });
-  console.log(req.body.isMain, existingProduct);
+  // console.log(req.body.isMain, existingProduct);
  
   
+  // if (req.body.isMain) {
+  //   existingProduct.images.map((item, index) => {
+  //   item.isMain = false;
+  // });
+  //   existingProduct.images[req.body.isMain].isMain = true;
+  // }
   if (req.body.isMain) {
-    existingProduct.images.map((item, index) => {
+  existingProduct.images.map((item) => {
     item.isMain = false;
   });
-    existingProduct.images[req.body.isMain].isMain = true;
 
-    
-  }
+  existingProduct.images[req.body.isMain].isMain = true;
+}
 
   if(req.body.deleteImage){
-    console.log(existingProduct.images[req.body.deleteImage].isMain);
+   if(existingProduct.images[req.body.deleteImage].isMain){
     existingProduct.images[0].isMain = true;
-    
+   }
     existingProduct.images.splice(req.body.deleteImage, 1);
   }
 
-  existingProduct.save();
+ await existingProduct.save();
 
-  //let data = await Product.findByIdAndUpdate({_id : id},req.body,{new : true})
+  let data = await Product.findByIdAndUpdate({_id : id},req.body,{new : true})
 
-  res.status(200).json({
+   res.status(200).json({
     success: true,
     message: "Product Updated",
   });
