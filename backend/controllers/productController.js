@@ -216,19 +216,34 @@ let bulkProductUploadController = async (req, res) => {
   });
 };
 
-let updateProductController = async (req, res) => {
+let updateProductController = async (req, res) => { 
   let { id } = req.params;
 
-  let existingProduct = await Product.findOne({ _id: id });
-  // console.log(req.body.isMain, existingProduct);
- 
+  if(req.body.sku || req.body.slug){
+    return res.status(400).json({
+      success : false,
+      message : "You can not change sku or slug"
+    })
+  }
+
+  // console.log(req.files);
   
-  // if (req.body.isMain) {
-  //   existingProduct.images.map((item, index) => {
-  //   item.isMain = false;
-  // });
-  //   existingProduct.images[req.body.isMain].isMain = true;
-  // }
+
+  let existingProduct = await Product.findOne({ _id: id });
+
+
+  let images = [...existingProduct.images]
+
+  req.files.forEach((item,index)=>{
+    images.push({
+      url : item.path, 
+      isMain : false
+    })
+  })
+  existingProduct.images = images
+  
+  console.log(req.body.isMain, existingProduct);
+ 
   if (req.body.isMain) {
   existingProduct.images.map((item) => {
     item.isMain = false;
@@ -253,6 +268,20 @@ let updateProductController = async (req, res) => {
     message: "Product Updated",
   });
 };
+
+let deleteProductController = async (req,res)=>{
+  let {id} = req.params
+
+  await Product.findByIdAndDelete({_id : id})
+
+  res.status(200).json({
+    success : true,
+    message : "Product Deleted"
+  })
+}
+
+
+
 module.exports = {
   createProduct,
   getAllProduct,
@@ -261,4 +290,5 @@ module.exports = {
   getAllOwnerWiseProduct,
   bulkProductUploadController,
   updateProductController,
+  deleteProductController
 };

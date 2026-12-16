@@ -16,6 +16,7 @@ const {
   getAllOwnerWiseProduct,
   bulkProductUploadController,
   updateProductController,
+  deleteProductController,
 } = require("../controllers/productController");
 const multer = require("multer");
 const _ = express.Router();
@@ -45,6 +46,7 @@ _.get("/user/:id/category", getAllOwnerWiseCategory);
 _.post("/create/product", upload.array("photo"), createProduct);
 _.post("/bulk/product", upload.single("file"), bulkProductUploadController);
 _.post("/update/product/:id", upload.array("photo"), updateProductController);
+_.post("/delete/product/:id",deleteProductController);
 _.get("/all/product", getAllProduct);
 _.get("/all/category/:id/product", getAllCategoryWiseProduct);
 _.get("/all/subcategory/:id/product", getAllSubCategoryWiseProduct);
