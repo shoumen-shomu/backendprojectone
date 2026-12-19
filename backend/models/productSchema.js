@@ -53,7 +53,7 @@ let productSchema = new Schema({
     type: Number,
   },
 
-  stoke: {
+  stock: {
     type: Number,
   },
 
