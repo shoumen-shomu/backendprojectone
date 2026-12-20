@@ -34,11 +34,47 @@ let createCart = async (req, res) => {
   }
 };
 
-let increDecre = async (req,res)=>{
-   let { productId, quantity, owner } = req.body;
+let increDecre = async (req, res) => {
+  let { cartId, quantity, owner, type } = req.body;
 
-   let existingProduct = await Cart.findOne({productId:productId})
+  let existingCard = await Cart.findOne({ _id: cartId, owner: owner }).populate("productId");
 
-}
+  if (type === "plus") {
+    let total = existingCard.quantity + quantity;
 
-module.exports = { createCart };
+    if (total > existingCard.productId.stock) {
+      return res.status(201).json({
+        success: false,
+        message: "Out of stock",
+      });
+    } else {
+      // existingCard.quantity = existingCard.quantity  + 1
+      existingCard.quantity = existingCard.quantity + quantity;
+    }
+  } else {
+    if (existingCard.quantity > 1) {
+      // existingCard.quantity = existingCard.quantity  - 1
+      existingCard.quantity = existingCard.quantity - quantity;
+    } else {
+      await Cart.findByIdAndDelete({_id : cartId})
+
+      res.status(400).json({
+        status : false,
+        message : "Please Try again"
+
+      })
+    }
+  }
+
+  existingCard.save();
+
+  res.status(201).json({
+    success: true,
+    message: "Cart Updated",
+  });
+};
+
+
+
+
+module.exports = { createCart, increDecre };

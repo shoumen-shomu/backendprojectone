@@ -3,7 +3,7 @@ const { userController, updateProfile } = require('../controllers/userController
 const _ = express.Router();
 const { getSingleProduct, getAllProduct } = require('../controllers/productController');
 const { getAllCategory, getAllSubCategory, getAllCategoryWiseSubCategory, getAllOwnerWiseCategory } = require('../controllers/vendorController');
-const { createCart } = require('../controllers/cartController');
+const { createCart, increDecre } = require('../controllers/cartController');
 
 
 _.get('/alluser',userController)
@@ -21,6 +21,7 @@ _.get("/user/:id/category", getAllOwnerWiseCategory);
 
 
 _.post("/create/cart", createCart)
+_.get("/get/cart", increDecre)
 
 
 module.exports = _
