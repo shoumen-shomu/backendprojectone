@@ -74,7 +74,19 @@ let increDecre = async (req, res) => {
   });
 };
 
+let getCart = async (req,res)=>{
+
+  let {owner} = req.body
+
+   let carts = await Cart.find({owner : owner})
+
+   console.log(carts);
+   
+
+}
 
 
 
-module.exports = { createCart, increDecre };
+
+
+module.exports = { createCart, increDecre,getCart };
