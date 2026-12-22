@@ -13,6 +13,25 @@ let createCart = async (req, res) => {
     });
   }
 
+  let existingCart = await Cart.findOne({ productId: productId, owner: owner });
+
+  if (existingCart) {
+    let total = existingCart.quantity + 1;
+
+    if (total > existingProduct.stock) {
+      return res.status(201).json({
+        success: false,
+        message: "Out of stock",
+      });
+    }
+    existingCart.quantity = existingCart.quantity + 1;
+    existingCart.save();
+    return res.status(201).json({
+      success: true,
+      message: "Cart Added",
+    });
+  }
+
   if (existingProduct.stock >= quantity) {
     let cart = new Cart({
       productId: productId,
@@ -37,36 +56,37 @@ let createCart = async (req, res) => {
 let increDecre = async (req, res) => {
   let { cartId, quantity, owner, type } = req.body;
 
-  let existingCard = await Cart.findOne({ _id: cartId, owner: owner }).populate("productId");
+  let existingCart = await Cart.findOne({ _id: cartId, owner: owner }).populate(
+    "productId",
+  );
 
   if (type === "plus") {
-    let total = existingCard.quantity + quantity;
+    let total = existingCart.quantity + quantity;
 
-    if (total > existingCard.productId.stock) {
+    if (total > existingCart.productId.stock) {
       return res.status(201).json({
         success: false,
         message: "Out of stock",
       });
     } else {
       // existingCard.quantity = existingCard.quantity  + 1
-      existingCard.quantity = existingCard.quantity + quantity;
+      existingCart.quantity = existingCart.quantity + quantity;
     }
   } else {
-    if (existingCard.quantity > 1) {
+    if (existingCart.quantity > 1) {
       // existingCard.quantity = existingCard.quantity  - 1
-      existingCard.quantity = existingCard.quantity - quantity;
+      existingCart.quantity = existingCart.quantity - quantity;
     } else {
-      await Cart.findByIdAndDelete({_id : cartId})
+      await Cart.findByIdAndDelete({ _id: cartId });
 
       res.status(400).json({
-        status : false,
-        message : "Please Try again"
-
-      })
+        status: false,
+        message: "Please Try again",
+      });
     }
   }
 
-  existingCard.save();
+  existingCart.save();
 
   res.status(201).json({
     success: true,
@@ -74,19 +94,12 @@ let increDecre = async (req, res) => {
   });
 };
 
-let getCart = async (req,res)=>{
+let getCart = async (req, res) => {
+  let { owner } = req.body;
 
-  let {owner} = req.body
+  let carts = await Cart.find({ owner: owner }).populate("productId");
 
-   let carts = await Cart.find({owner : owner})
+  console.log(carts);
+};
 
-   console.log(carts);
-   
-
-}
-
-
-
-
-
-module.exports = { createCart, increDecre,getCart };
+module.exports = { createCart, increDecre, getCart };
