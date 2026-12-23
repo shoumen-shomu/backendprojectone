@@ -17,6 +17,7 @@ let createCart = async (req, res) => {
 
   if (existingCart) {
     let total = existingCart.quantity + 1;
+    
 
     if (total > existingProduct.stock) {
       return res.status(201).json({
