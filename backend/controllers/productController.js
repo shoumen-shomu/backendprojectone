@@ -51,12 +51,33 @@ let createProduct = async (req, res) => {
     description,
     shortDescription,
     price,
+    discountType,
     discountPrice,
     category,
     subCategory,
     isMain,
     owner,
   } = req.body;
+
+  if(discountType && discountPrice){
+    if(discountType === "percent"){
+let afterDiscount = (price * discountPrice)/100
+
+if(afterDiscount >= price){
+  return res.status(400).json({
+    success : false,
+    message : "Invalid Discount"
+  })
+}
+    }else{
+if(discountPrice >= price){
+  return res.status(400).json({
+    success : false,
+    message : "Invalid Discount"
+  })
+}
+    }
+  }
 
   let images = [];
   req.files.map((item, index) => {
@@ -120,7 +141,7 @@ let createProduct = async (req, res) => {
     owner: owner,
   });
 
-  await product.save();
+  // await product.save();
 
   return res.status(201).json({
     success: true,
