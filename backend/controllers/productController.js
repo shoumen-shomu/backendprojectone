@@ -80,7 +80,7 @@ if(discountPrice >= price){
   }
 
   let images = [];
-  req.files.map((item, index) => {
+  req.files?.map((item, index) => {
     images.push({
       url: item.path,
       isMain: index == isMain ? true : false,
@@ -141,7 +141,7 @@ if(discountPrice >= price){
     owner: owner,
   });
 
-  // await product.save();
+  await product.save();
 
   return res.status(201).json({
     success: true,
